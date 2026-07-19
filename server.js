@@ -45,38 +45,56 @@ wss.on('connection', (ws) => {
                     let downloadedLength = 0;
                     let chunks = [];
 
+                    response.data.on('error', (streamError) => {
+                        console.error(`Ошибка стрима для ${url}:`, streamError.message);
+                        if (ws.readyState === WebSocket.OPEN) {
+                            ws.send(JSON.stringify({
+                                type: 'ERROR',
+                                payload: `Сбой при передаче данных: ${streamError.message}`
+                            }));
+                        }
+                    });
+
                     response.data.on('data', (chunk) => {
                         downloadedLength += chunk.length;
                         chunks.push(chunk);
 
                         const progress = totalLength ? Math.round((downloadedLength / totalLength) * 100) : 0;
 
-                        ws.send(JSON.stringify({
-                            type: 'DOWNLOAD_PROGRESS',
-                            payload: { url, total: totalLength, downloaded: downloadedLength, progress }
-                        }));
+                        if (ws.readyState === WebSocket.OPEN) {
+                            ws.send(JSON.stringify({
+                                type: 'DOWNLOAD_PROGRESS',
+                                payload: { url, total: totalLength, downloaded: downloadedLength, progress }
+                            }));
+                        }
                     });
 
                     response.data.on('end', () => {
                         const buffer = Buffer.concat(chunks);
                         const content = buffer.toString('utf-8'); 
 
-                        ws.send(JSON.stringify({
-                            type: 'DOWNLOAD_COMPLETE',
-                            payload: { url, content, total: downloadedLength }
-                        }));
+                        if (ws.readyState === WebSocket.OPEN) {
+                            ws.send(JSON.stringify({
+                                type: 'DOWNLOAD_COMPLETE',
+                                payload: { url, content, total: downloadedLength }
+                            }));
+                        }
                     });
 
                 } catch (fetchError) {
-                    ws.send(JSON.stringify({
-                        type: 'ERROR',
-                        payload: `Не удалось скачать URL: ${fetchError.message}`
-                    }));
+                    if (ws.readyState === WebSocket.OPEN) {
+                        ws.send(JSON.stringify({
+                            type: 'ERROR',
+                            payload: `Не удалось скачать URL: ${fetchError.message}`
+                        }));
+                    }
                 }
             }
 
         } catch (err) {
-            ws.send(JSON.stringify({ type: 'ERROR', payload: 'Ошибка обработки запроса сервером.' }));
+            if (ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ type: 'ERROR', payload: 'Ошибка обработки запроса сервером.' }));
+            }
         }
     });
 
@@ -85,5 +103,5 @@ wss.on('connection', (ws) => {
 
 const PORT = process.env.PORT || 8080;
 server.listen(PORT, () => {
-    console.log(`Сервер запущен на http://localhost:${PORT}`);
+    console.log(`Сервер запущен на порту ${PORT}`);
 });
