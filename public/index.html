@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Клиент Сборщика Информации ИрКиллера6002</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="style.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <h1>Сборщик контента ИрКиллера6002</h1>
+        <div id="connection-status" class="status-connecting">Подключение к серверу...</div>
+        <div id="error-box" class="hidden"></div>
+        <div class="card search-form">
+            <input type="text" id="keyword-input" placeholder="Введите ключевое слово (например: новости, коты, javascript, видеоигры)" class="search-input">
+            <button id="search-btn" class="btn btn-primary">Найти URL</button>
+        </div>
+        <div class="grid">
+            <div class="card">
+                <h2>Доступные URL</h2>
+                <ul id="urls-list">
+                    <li class="empty-text">Список пуст</li>
+                </ul>
+                <div id="progress-container" class="progress-box hidden">
+                    <div class="progress-info">
+                        <span id="progress-bytes">0 / 0 bytes</span>
+                        <span id="progress-percent">0%</span>
+                    </div>
+                    <div class="progress-bg">
+                        <div id="progress-bar" class="progress-bar"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <h2>Сохранено в LocalStorage (Оффлайн)</h2>
+                <ul id="offline-list">
+                    <li class="empty-text">Нет сохраненного контента</li>
+                </ul>
+            </div>
+        </div>
+        <div class="card">
+            <h2>Просмотр сохраненного контента</h2>
+            <div id="content-viewer" class="viewer empty-text">Выберите элемент из правого списка для просмотра...</div>
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
